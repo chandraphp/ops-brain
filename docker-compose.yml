@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  ops-brain:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # LLM provider — defaults to mock (no API key needed)
+      BEDROCK_PROVIDER:  ${BEDROCK_PROVIDER:-mock}
+      BEDROCK_MODEL:     ${BEDROCK_MODEL:-}
+      BEDROCK_API_KEY:   ${BEDROCK_API_KEY:-}
+
+      # Splunk — defaults to mock mode
+      NB_MOCK_MODE:      ${NB_MOCK_MODE:-true}
+      SPLUNK_HOST:       ${SPLUNK_HOST:-localhost}
+      SPLUNK_PORT:       ${SPLUNK_PORT:-8089}
+      SPLUNK_USERNAME:   ${SPLUNK_USERNAME:-admin}
+      SPLUNK_PASSWORD:   ${SPLUNK_PASSWORD:-}
+      SPLUNK_INDEX:      ${SPLUNK_INDEX:-main}
+
+      # Integrations (optional)
+      JIRA_URL:          ${JIRA_URL:-}
+      JIRA_USER:         ${JIRA_USER:-}
+      JIRA_TOKEN:        ${JIRA_TOKEN:-}
+      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+
+      # Logging
+      LOG_LEVEL:         ${LOG_LEVEL:-INFO}
+
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout:  10s
+      retries:  3
+      start_period: 15s
+
+    restart: unless-stopped
+
+  # Ollama for local LLM inference (optional — comment out if not needed)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_models:/root/.ollama
+  #   environment:
+  #     OLLAMA_MODELS: qwen2.5:9b
+
+# volumes:
+#   ollama_models:

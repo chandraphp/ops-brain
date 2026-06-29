@@ -1,0 +1,12 @@
+[
+  {"_time":"2026-06-23T16:00:00Z","host":"deploy-01","source":"ci:deploy","level":"INFO","message":"Deployment v2.4.1 started — 3 services affected"},
+  {"_time":"2026-06-23T16:02:30Z","host":"deploy-01","source":"ci:deploy","level":"INFO","message":"Deployment v2.4.1 completed successfully"},
+  {"_time":"2026-06-23T16:02:38Z","host":"web-prod-01","source":"app:access","level":"INFO","status":"200","message":"First request after deployment — 290ms"},
+  {"_time":"2026-06-23T16:02:45Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"500","message":"NullPointerException in CheckoutController.processPayment()"},
+  {"_time":"2026-06-23T16:02:50Z","host":"web-prod-02","source":"app:access","level":"ERROR","status":"500","message":"NullPointerException in CheckoutController.processPayment()"},
+  {"_time":"2026-06-23T16:02:55Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"500","message":"NullPointerException in CheckoutController.processPayment()"},
+  {"_time":"2026-06-23T16:03:10Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"500","message":"NullPointerException in CheckoutController.processPayment()"},
+  {"_time":"2026-06-23T16:03:30Z","host":"deploy-01","source":"ci:deploy","level":"WARN","message":"Rollback initiated: error rate >20% post-deployment"},
+  {"_time":"2026-06-23T16:05:00Z","host":"deploy-01","source":"ci:deploy","level":"INFO","message":"Rollback to v2.4.0 completed"},
+  {"_time":"2026-06-23T16:05:15Z","host":"web-prod-01","source":"app:access","level":"INFO","status":"200","message":"Error rate returned to baseline after rollback"}
+]

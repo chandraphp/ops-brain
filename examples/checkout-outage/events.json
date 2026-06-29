@@ -1,0 +1,11 @@
+[
+  {"_time":"2026-06-23T14:31:00Z","host":"web-prod-01","source":"app:access","level":"INFO","status":"200","message":"Checkout completed normally - avg 280ms"},
+  {"_time":"2026-06-23T14:31:45Z","host":"web-prod-01","source":"app:access","level":"WARN","status":"200","message":"Checkout latency elevated: 1200ms"},
+  {"_time":"2026-06-23T14:32:01Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"500","message":"Checkout pipeline timeout after 30s"},
+  {"_time":"2026-06-23T14:32:05Z","host":"web-prod-02","source":"app:access","level":"ERROR","status":"503","message":"Payment service connection refused"},
+  {"_time":"2026-06-23T14:32:18Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"500","message":"Checkout pipeline timeout after 30s"},
+  {"_time":"2026-06-23T14:32:45Z","host":"web-prod-02","source":"app:access","level":"ERROR","status":"503","message":"Payment service connection refused"},
+  {"_time":"2026-06-23T14:33:10Z","host":"edge-cdn-01","source":"cdn:edge","level":"WARN","cache_hit_rate":"38.2","message":"Cache hit rate dropped below 40%"},
+  {"_time":"2026-06-23T14:34:00Z","host":"payment-prod-01","source":"payment:service","level":"ERROR","message":"Connection pool exhausted: all 50 connections in use"},
+  {"_time":"2026-06-23T14:35:00Z","host":"web-prod-01","source":"app:access","level":"INFO","status":"200","message":"Checkout service recovering - avg 450ms"}
+]
