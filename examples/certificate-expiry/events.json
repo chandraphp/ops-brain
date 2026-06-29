@@ -1,0 +1,10 @@
+[
+  {"_time":"2026-06-23T00:00:01Z","host":"payment-prod-01","source":"payment:service","level":"ERROR","message":"TLS handshake failed: certificate expired (CN=payment-gateway.internal, expired 2026-06-22T23:59:59Z)"},
+  {"_time":"2026-06-23T00:00:05Z","host":"payment-prod-02","source":"payment:service","level":"ERROR","message":"TLS handshake failed: certificate expired (CN=payment-gateway.internal, expired 2026-06-22T23:59:59Z)"},
+  {"_time":"2026-06-23T00:00:12Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"503","message":"Payment service unavailable: upstream SSL error"},
+  {"_time":"2026-06-23T00:00:18Z","host":"web-prod-02","source":"app:access","level":"ERROR","status":"503","message":"Payment service unavailable: upstream SSL error"},
+  {"_time":"2026-06-23T00:01:00Z","host":"web-prod-01","source":"app:access","level":"ERROR","status":"503","message":"Payment service unavailable: upstream SSL error"},
+  {"_time":"2026-06-23T00:02:00Z","host":"alert-manager","source":"monitoring","level":"ERROR","message":"PagerDuty alert triggered: payment-service down >2 minutes"},
+  {"_time":"2026-06-23T00:45:00Z","host":"payment-prod-01","source":"payment:service","level":"INFO","message":"Certificate renewed and deployed: CN=payment-gateway.internal, expires 2027-06-23"},
+  {"_time":"2026-06-23T00:45:15Z","host":"web-prod-01","source":"app:access","level":"INFO","status":"200","message":"Payment service healthy — TLS handshake successful"}
+]
