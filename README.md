@@ -99,6 +99,10 @@ is implemented. Gaps drive bedrock-core's sprint priorities.
 
 ## Roadmap
 
+Tenant-isolated Loki pilot planning is tracked in
+[docs/tenant-mvp-phase-zero.md](docs/tenant-mvp-phase-zero.md). It is proposed
+and requires the phase-0 decisions to be approved before implementation.
+
 | Sprint | Focus |
 |---|---|
 | ✅ 1 | Bootstrap: Splunk connector, lifecycle, bedrock-core integration |

@@ -26,6 +26,10 @@ dev = [
 splunk = [
     "splunk-sdk>=1.7",  # optional — connector works without it (mock mode)
 ]
+api = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+]
 
 [project.scripts]
 ops-brain = "ops_brain.cli:main"
@@ -43,7 +47,3 @@ ignore_missing_imports = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["app/ops_brain"]
-api = [
-    "fastapi>=0.111",
-    "uvicorn[standard]>=0.30",
-]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from bedrock_core import LifecycleApp, LLMConfig
+from bedrock_core import LifecycleApp
 
 from .config import AppConfig, load_config
 from .connectors.splunk import SplunkConnector
@@ -44,7 +44,7 @@ class OpsApp:
 
     async def startup(self) -> None:
         await self._bedrock.startup()
-        events = self.splunk.search("index=main level=ERROR earliest=-1h")
+        events = self.splunk.search("level=ERROR", earliest="-1h")
         self._retriever.index_events(events)
 
     async def shutdown(self) -> None:
@@ -82,6 +82,15 @@ class OpsApp:
         Logs → Normalize → Detect → Correlate → Investigate → [IncidentReport]
         """
         return self._pipeline.process(raw_events, source=source)
+
+    def scan_splunk(self, service: str | None = None, earliest: str = "-15m") -> List[Dict[str, Any]]:
+        """Fetch bounded live events using a server-controlled SPL template."""
+        if service:
+            safe_service = service.replace("\\", "\\\\").replace('"', '\\"')
+            query = f'service="{safe_service}"'
+        else:
+            query = "*"
+        return self.splunk.search(query, earliest=earliest, latest="now")
 
     def index_runbook(self, name: str, text: str) -> None:
         self._retriever.index_runbook(name, text)
