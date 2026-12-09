@@ -99,9 +99,12 @@ is implemented. Gaps drive bedrock-core's sprint priorities.
 
 ## Roadmap
 
-Tenant-isolated Loki pilot planning is tracked in
-[docs/tenant-mvp-phase-zero.md](docs/tenant-mvp-phase-zero.md). It is proposed
-and requires the phase-0 decisions to be approved before implementation.
+Tenant-isolated Loki planning is tracked in
+[docs/tenant-mvp-phase-zero.md](docs/tenant-mvp-phase-zero.md). It requires
+phase-0 product and security decisions before implementation.
+
+The target for tenant tools and evidence-driven RCA is documented in
+[MCP and Multi-Tool RCA Goals](docs/mcp-and-multi-tool-goals.md).
 
 | Sprint | Focus |
 |---|---|
