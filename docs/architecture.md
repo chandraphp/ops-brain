@@ -30,6 +30,26 @@ ops-brain is a production SRE AI application built on [bedrock-core](https://git
 └────────────────────────────────────────────────┘
 ```
 
+## MCP and multi-tool design
+
+MCP is the tenant tool-discovery and invocation transport. ops-brain owns
+tenant authorization, credential resolution, normalized evidence, tool
+allowlists, incident correlation, and approval policy.
+
+```text
+Tenant -> MCP gateway -> authorized tool servers -> evidence store
+                                                    |
+                                                    v
+                                      bedrock-core workflow
+                                                    |
+                                                    v
+                             cited IncidentReport + unknowns
+```
+
+MCP servers may wrap Splunk, Datadog, Loki, Prometheus, Tempo, Kubernetes,
+change systems, ticket systems, or runbooks. They must expose safe application
+verbs and never execute arbitrary user/vendor commands.
+
 ## Key design decisions
 
 **bedrock-core is the AI runtime.** All LLM calls, lifecycle management,

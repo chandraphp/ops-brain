@@ -10,6 +10,11 @@ it is logged here **before** any workaround is implemented.
 | GAP-003 | P1 | 2026-06-23 | No `PromptRegistry` — prompts are inline strings, no versioning or templating | ⏳ Open | v0.3 target |
 | GAP-004 | P1 | 2026-06-23 | No `Retriever` abstraction — naive full-context injection, will hit token limits at scale | ⏳ Open | v0.4 target |
 | GAP-005 | P0 | 2026-06-23 | No unified configuration system — no hierarchy, validation, or secret management | ✅ Resolved | v0.1.0 |
+| GAP-006 | P0 | 2026-12-09 | No typed async tool protocol for MCP or approved external tools | ⏳ Open | Evidence required |
+| GAP-007 | P0 | 2026-12-09 | No policy/approval primitive for tool invocation and side effects | ⏳ Open | Evidence required |
+| GAP-008 | P1 | 2026-12-09 | No tenant-scoped MCP tool registry or credential broker | ⏳ Open | ops-brain application scope |
+| GAP-009 | P1 | 2026-12-09 | No normalized cross-tool evidence contract for logs, metrics, traces, changes, and tickets | ⏳ Open | ops-brain application scope |
+| GAP-010 | P1 | 2026-12-09 | No cross-provider async fan-out with partial results and bounded concurrency | ⏳ Open | Evidence required |
 
 ## How to add a gap
 
