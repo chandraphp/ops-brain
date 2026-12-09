@@ -58,6 +58,7 @@ Tenant
        -> MCP: metrics / logs / traces
        -> MCP: Kubernetes / deployment
        -> MCP: ticket / change-management
+       -> tenant Terraform catalog
        -> MCP: runbooks
   -> Evidence Store
        -> tenant-scoped normalized evidence
@@ -78,9 +79,16 @@ arbitrary commands:
 - `changes.get_deployments`
 - `tickets.search_incidents`
 - `runbooks.search`
+- `kubernetes.get_events`
+- `kubernetes.get_logs`
+- `kubernetes.get_rollout_status`
+- `infrastructure.plan_tenant_module`
+- `infrastructure.get_provisioning_status`
 
 Callers must not submit arbitrary SPL, Datadog queries, Kubernetes commands,
-or vendor SDK expressions directly.
+Terraform code, vendor SDK expressions, or shell commands directly.
+Infrastructure calls must select an approved module and tenant-scoped parameters;
+Terraform state and apply operations must use a restricted provisioner role.
 
 ## Tenant Isolation Requirements
 
@@ -93,6 +101,8 @@ Every tool configuration and invocation must carry:
 - Correlation ID
 - Caller identity and role
 - Audit event ID
+- Kubernetes namespace or dedicated cluster scope
+- Terraform state boundary and module version
 
 The model must not receive:
 
@@ -129,7 +139,8 @@ P0 workflow stages:
 4. Normalize observations into typed evidence.
 5. Detect anomalies and correlate time, service, host, and change signals.
 6. Identify candidate causes ordered by supporting evidence.
-7. Record alternative explanations and unknowns.
+7. Record unavailable sources, alternative explanations, and unknowns.
+   Continue with healthy evidence instead of cancelling for optional source failure.
 8. Render the incident report with citations.
 9. Request approval before any external side effect.
 
@@ -155,6 +166,7 @@ P0 workflow stages:
 - Provider-specific MCP servers
 - Evidence normalizer
 - Tenant-scoped evidence store
+- Tenant Kubernetes namespace and Terraform state provisioning
 - RCA workflow and report contract
 - Policy-gated approval workflow
 - Audit event writer
@@ -182,6 +194,7 @@ boundary must exist before provider expansion.
 - Every tool call is bounded and audited.
 - Tenant A cannot retrieve Tenant B evidence.
 - The workflow can continue with partial evidence.
+- An unavailable or denied source is recorded explicitly instead of silently canceling it.
 - A second independent application has exercised the shared runtime primitives.
 
 ### RCA pilot complete when
@@ -198,5 +211,6 @@ boundary must exist before provider expansion.
 - Arbitrary model-generated vendor queries
 - Cross-tenant tool sharing
 - Public MCP server credential storage
+- Arbitrary Kubernetes or Terraform execution
 - Fine-tuned models
 - Multi-agent orchestration until the single-workflow contract is proven
