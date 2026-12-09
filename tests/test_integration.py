@@ -6,7 +6,6 @@ No Splunk instance, no API keys, no network required.
 """
 
 import os
-import pytest
 
 os.environ.setdefault("NB_MOCK_MODE", "true")
 os.environ.setdefault("BEDROCK_PROVIDER", "mock")
@@ -44,6 +43,59 @@ def test_splunk_connector_mock_returns_events():
     assert len(events) > 0
     assert all("message" in e for e in events)
     assert all("_time" in e for e in events)
+
+
+def test_splunk_config_uses_pilot_index_and_bounded_defaults():
+    from ops_brain.connectors.splunk.connector import SplunkConfig
+
+    config = SplunkConfig(
+        mock=True,
+        index="sre_pilot",
+        max_results=25,
+        timeout=12,
+    )
+    assert config.index == "sre_pilot"
+    assert config.max_results == 25
+    assert config.timeout == 12
+
+
+def test_splunk_connector_builds_fixed_index_search():
+    from ops_brain.connectors.splunk.connector import SplunkConfig, SplunkConnector
+
+    connector = SplunkConnector(SplunkConfig(mock=True, index="sre_pilot", max_results=25))
+    query = connector.build_search("service=checkout")
+    assert query == 'search index="sre_pilot" service=checkout | head 25'
+
+
+def test_splunk_connector_rejects_oversized_result_limit():
+    from ops_brain.connectors.splunk.connector import SplunkConfig
+
+    config = SplunkConfig(mock=True, max_results=5000)
+    assert config.validated_max_results() == 500
+
+
+def test_splunk_scan_returns_mock_events():
+    import asyncio
+    from ops_brain.app import OpsApp
+
+    async def run():
+        async with OpsApp() as app:
+            return app.scan_splunk(service="checkout", earliest="-15m")
+
+    events = asyncio.run(run())
+    assert len(events) > 0
+
+
+def test_rest_api_splunk_scan_route():
+    from fastapi.testclient import TestClient
+    from ops_brain.api import get_app
+
+    client = TestClient(get_app())
+    response = client.post("/splunk/scan", json={"service": "checkout", "earliest": "-15m"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] <= 500
+    assert data["index"] == "main" or data["index"] == "sre_pilot"
 
 
 def test_bedrock_core_is_the_only_ai_dependency():

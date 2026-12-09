@@ -24,6 +24,11 @@ class ScanRequest(BaseModel):
     source: str = "splunk"
 
 
+class SplunkScanRequest(BaseModel):
+    service: Optional[str] = None
+    earliest: str = "-15m"
+
+
 def get_app() -> "FastAPI":
     if not HAS_FASTAPI:
         raise ImportError('pip install "ops-brain[api]" to use the REST API.')
@@ -76,6 +81,16 @@ def get_app() -> "FastAPI":
             _report_store[rid] = d
             results.append(d)
         return JSONResponse(content={"reports": results, "count": len(results)})
+
+    @api.post("/splunk/scan")
+    def splunk_scan(req: SplunkScanRequest):
+        ops = _ops()
+        events = ops.scan_splunk(service=req.service, earliest=req.earliest)
+        return JSONResponse(content={
+            "events": events,
+            "count": len(events),
+            "index": ops.config.splunk.index,
+        })
 
     @api.get("/incidents")
     def list_incidents():

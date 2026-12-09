@@ -10,11 +10,17 @@ from bedrock_core import Connector, ConnectorConfig, ConnectorError
 @dataclass
 class SplunkConfig(ConnectorConfig):
     """Splunk-specific configuration — subclasses bedrock-core ConnectorConfig."""
-    host:     str = field(default_factory=lambda: os.environ.get("SPLUNK_HOST", "localhost"))
-    port:     int = field(default_factory=lambda: int(os.environ.get("SPLUNK_PORT", "8089")))
-    username: str = field(default_factory=lambda: os.environ.get("SPLUNK_USERNAME", "admin"))
-    password: str = field(default_factory=lambda: os.environ.get("SPLUNK_PASSWORD", ""))
-    index:    str = field(default_factory=lambda: os.environ.get("SPLUNK_INDEX", "main"))
+    mock:        bool = field(default_factory=lambda: os.environ.get("NB_MOCK_MODE", "true").lower() == "true")
+    host:        str = field(default_factory=lambda: os.environ.get("SPLUNK_HOST", "localhost"))
+    port:        int = field(default_factory=lambda: int(os.environ.get("SPLUNK_PORT", "8089")))
+    username:    str = field(default_factory=lambda: os.environ.get("SPLUNK_USERNAME", "admin"))
+    password:    str = field(default_factory=lambda: os.environ.get("SPLUNK_PASSWORD", ""))
+    index:       str = field(default_factory=lambda: os.environ.get("SPLUNK_INDEX", "sre_pilot"))
+    timeout:     int = field(default_factory=lambda: int(os.environ.get("SPLUNK_TIMEOUT", "30")))
+    max_results: int = field(default_factory=lambda: int(os.environ.get("SPLUNK_MAX_RESULTS", "500")))
+
+    def validated_max_results(self) -> int:
+        return min(max(self.max_results, 1), 500)
 
 
 class SplunkConnector(Connector):
@@ -81,18 +87,27 @@ class SplunkConnector(Connector):
 
     # ── Domain operations ────────────────────────────────────────────────
 
+    def build_search(self, query: str) -> str:
+        limit = self.config.validated_max_results()
+        clean_query = query.strip()
+        if "index=" not in clean_query:
+            clean_query = f'index="{self.config.index}" {clean_query}'.strip()
+        return f"search {clean_query} | head {limit}"
+
     def search(self, query: str, earliest: str = "-1h", latest: str = "now") -> List[Dict[str, Any]]:
         if self.config.mock:
             return self._mock_events(query)
         try:
             import splunklib.results as results  # type: ignore
             job = self._client.jobs.create(
-                f"search {query}",
+                self.build_search(query),
                 earliest_time=earliest,
                 latest_time=latest,
                 exec_mode="blocking",
+                count=self.config.validated_max_results(),
             )
-            return [dict(e) for e in results.JSONResultsReader(job.results(output_mode="json"))]
+            rows = results.JSONResultsReader(job.results(output_mode="json"))
+            return [dict(row) for row in rows][:self.config.validated_max_results()]
         except Exception as exc:
             raise ConnectorError("splunk", "search", str(exc)) from exc
 
