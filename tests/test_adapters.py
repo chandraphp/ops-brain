@@ -97,6 +97,95 @@ def test_jira_create_without_credentials_raises():
         JiraAdapter().create_ticket(ticket)
 
 
+def test_zammad_draft_uses_configured_group_and_priority():
+    from ops_brain.adapters.zammad import ZammadAdapter
+
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE"},
+        severity_priorities={Severity.HIGH: "3 high"},
+        customer="pilot@example.invalid",
+    )
+    ticket = adapter.render(_report()).to_dict()
+
+    assert ticket["group"] == "SRE"
+    assert ticket["priority"] == "3 high"
+    assert ticket["customer"] == "pilot@example.invalid"
+    assert ticket["article"]["internal"] is True
+
+
+def test_zammad_draft_uses_highest_affected_severity():
+    from ops_brain.adapters.zammad import ZammadAdapter
+
+    report = _report()
+    report.affected_services.append(ServiceImpact("payment-service", "Unavailable", Severity.CRITICAL))
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE", "payment-service": "SRE"},
+        severity_priorities={Severity.HIGH: "2 normal", Severity.CRITICAL: "3 high"},
+        customer="pilot@example.invalid",
+    )
+
+    assert adapter.render(report).to_dict()["priority"] == "3 high"
+
+
+def test_zammad_draft_rejects_unmapped_or_conflicting_groups():
+    from ops_brain.adapters.zammad import ZammadAdapter
+
+    report = _report()
+    report.affected_services.append(ServiceImpact("payment-service", "Unavailable", Severity.HIGH))
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE", "payment-service": "Payments"},
+        severity_priorities={Severity.HIGH: "3 high"},
+        customer="pilot@example.invalid",
+    )
+
+    with pytest.raises(ValueError, match="group"):
+        adapter.render(report)
+    del adapter.service_groups["payment-service"]
+    with pytest.raises(ValueError, match="group"):
+        adapter.render(report)
+
+
+def test_zammad_draft_rejects_unknown_severity():
+    from ops_brain.adapters.zammad import ZammadAdapter
+
+    report = _report()
+    report.affected_services[0].severity = Severity.UNKNOWN
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE"},
+        severity_priorities={Severity.HIGH: "3 high"},
+        customer="pilot@example.invalid",
+    )
+
+    with pytest.raises(ValueError, match="severity"):
+        adapter.render(report)
+
+
+def test_zammad_draft_requires_explicit_priority_and_customer():
+    from ops_brain.adapters import ZammadAdapter
+
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE"},
+        severity_priorities={},
+        customer="pilot@example.invalid",
+    )
+    with pytest.raises(ValueError, match="priority"):
+        adapter.render(_report())
+
+    adapter.customer = ""
+    with pytest.raises(ValueError, match="customer"):
+        adapter.render(_report())
+
+
+def test_zammad_draft_requires_affected_service():
+    from ops_brain.adapters import ZammadAdapter
+
+    report = _report()
+    report.affected_services = []
+    adapter = ZammadAdapter({}, {}, customer="pilot@example.invalid")
+    with pytest.raises(ValueError, match="group"):
+        adapter.render(report)
+
+
 # ── Teams ─────────────────────────────────────────────────────────────────────
 
 def test_teams_adapter_produces_adaptive_card():

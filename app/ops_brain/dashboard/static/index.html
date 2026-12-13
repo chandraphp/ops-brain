@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ops-brain SRE Console</title>
+  <link rel="stylesheet" href="/dashboard/styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/dashboard" aria-label="ops-brain dashboard">
+      <span class="brand-mark">OB</span>
+      <span>ops-brain</span>
+    </a>
+    <nav class="nav-list" aria-label="Primary navigation">
+      <a class="nav-item active" href="#overview"><span class="nav-icon">01</span>Overview</a>
+      <a class="nav-item" href="#incidents"><span class="nav-icon">02</span>Incidents</a>
+      <a class="nav-item" href="#services"><span class="nav-icon">03</span>Services</a>
+      <a class="nav-item" href="#sources"><span class="nav-icon">04</span>Data sources</a>
+      <a class="nav-item" href="#playbooks"><span class="nav-icon">05</span>Playbooks</a>
+    </nav>
+    <div class="tenant-block">
+      <span class="status-dot"></span>
+      <div><strong>Acme Production</strong><small>Tenant A</small></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menuButton" aria-label="Toggle navigation">=</button>
+      <div>
+        <p class="eyebrow">Operations overview</p>
+        <h1>Service health</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="range-button" id="rangeButton">Last 24 hours ▾</button>
+        <button class="primary-button" id="investigateButton">Investigate</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="overview" aria-label="Key metrics">
+      <article class="kpi"><div class="kpi-label"><span>Open incidents</span><span class="trend hot">+2</span></div><strong id="openIncidents">-</strong><small>Across 38 services</small></article>
+      <article class="kpi"><div class="kpi-label"><span>Mean time to resolve</span><span class="trend good">-8%</span></div><strong id="mttr">-</strong><small>Target under 30 min</small></article>
+      <article class="kpi"><div class="kpi-label"><span>Availability</span><span class="trend good">+0.02%</span></div><strong id="availability">-</strong><small>Last 24 hours</small></article>
+      <article class="kpi"><div class="kpi-label"><span>Evidence sources</span><span class="trend neutral">Live</span></div><strong id="sources">-</strong><small>Connected providers</small></article>
+    </section>
+
+    <section class="analytics-grid">
+      <article class="panel chart-panel">
+        <div class="panel-header"><div><p class="eyebrow">Last 24 hours</p><h2>Error and latency</h2></div><div class="legend"><span><i class="legend-line error"></i>Error rate</span><span><i class="legend-line latency"></i>Latency</span></div></div>
+        <div class="chart-wrap"><canvas id="activityChart" aria-label="Error rate and latency chart"></canvas></div>
+      </article>
+
+      <article class="panel severity-panel">
+        <div class="panel-header"><div><p class="eyebrow">Portfolio</p><h2>Incident severity</h2></div><span class="live-label">Live</span></div>
+        <div class="severity-body">
+          <div class="donut" id="severityDonut"><div><strong id="severityTotal">40</strong><small>incidents</small></div></div>
+          <div class="severity-list" id="severityList"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel incidents-panel" id="incidents">
+      <div class="panel-header">
+        <div><p class="eyebrow">Active operations</p><h2>Recent incidents</h2></div>
+        <button class="secondary-button">View all incidents</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Incident</th><th>Service</th><th>Severity</th><th>Status</th><th>Owner</th><th>Age</th><th>Confidence</th></tr></thead>
+          <tbody id="incidentRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lower-grid" id="services">
+      <article class="panel"><div class="panel-header"><div><p class="eyebrow">Topological view</p><h2>Service health</h2></div></div><div class="service-list" id="serviceList"></div></article>
+      <article class="panel" id="sources"><div class="panel-header"><div><p class="eyebrow">Integrations</p><h2>Data sources</h2></div></div><div class="source-list" id="sourceList"></div></article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status">Investigation queued</div>
+  <script src="/dashboard/app.js"></script>
+</body>
+</html>
