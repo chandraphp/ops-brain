@@ -45,3 +45,24 @@ def test_dashboard_activity_api_returns_timeline():
     assert len(data["labels"]) == 24
     assert len(data["error_rate"]) == 24
     assert len(data["latency_ms"]) == 24
+
+
+def test_sample_scan_is_available_as_a_stored_report(monkeypatch):
+    from ops_brain.api import get_app
+    from ops_brain.evaluation.corpus import checkout_sample_events
+    from ops_brain.tenant import InMemoryTenantReportStore
+
+    monkeypatch.setenv("NB_MOCK_MODE", "true")
+    monkeypatch.setenv("BEDROCK_PROVIDER", "mock")
+    client = TestClient(get_app(report_store=InMemoryTenantReportStore()))
+    response = client.post("/scan", json={"events": checkout_sample_events(), "source": "sample"})
+    assert response.status_code == 200
+    reports = response.json()["reports"]
+    assert reports
+    assert any(evidence["source"].startswith("sample:")
+               for report in reports for evidence in report["supporting_evidence"])
+    listing = client.get("/incidents").json()["incidents"]
+    assert reports[0]["report_id"] in listing
+    stored = client.get(f"/incident/{reports[0]['report_id']}")
+    assert stored.status_code == 200
+    assert stored.json()["root_cause"].startswith("Unknown:")

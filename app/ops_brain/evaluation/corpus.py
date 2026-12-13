@@ -28,6 +28,34 @@ def _e(time: str, host: str, src: str, level: str, msg: str, **kw) -> Dict[str, 
     return {"_time": time, "host": host, "source": src, "level": level, "message": msg, **kw}
 
 
+def checkout_sample_events(include_context: bool = True) -> List[Dict[str, Any]]:
+    """Return synthetic checkout events; no external services or data are used."""
+    events: List[Dict[str, Any]] = []
+    for minute in range(30):
+        timestamp = f"2026-06-23T14:{minute:02d}:00Z"
+        events.append(_e(timestamp, "checkout-sample-01", "sample:access", "INFO",
+                         "Checkout completed in 120ms", status="200", latency_ms=120, index="access"))
+
+    if include_context:
+        events.append(_e("2026-06-23T14:30:00Z", "deploy-sample-01", "sample:deploy", "INFO",
+                         "Checkout deployment v2.4.1 completed", index="deploy"))
+
+    for minute in range(31, 36):
+        timestamp = f"2026-06-23T14:{minute:02d}:00Z"
+        trace_id = f"sample-checkout-{minute}"
+        events.append(_e(timestamp, "checkout-sample-01", "sample:access", "ERROR",
+                         f"Checkout timed out after 2400ms trace={trace_id}",
+                         status="504", latency_ms=2400, trace_id=trace_id, index="access"))
+        if include_context:
+            events.append(_e(timestamp, "payment-sample-01", "sample:payment", "ERROR",
+                             f"Payment request failed trace={trace_id}",
+                             status="503", trace_id=trace_id, index="payment"))
+        events.append(_e(timestamp, "checkout-sample-01", "sample:metrics", "INFO",
+                         "Checkout p95 latency 2400ms", latency_ms=2400, index="metrics"))
+
+    return events
+
+
 CORPUS: List[EvaluationCase] = [
     # ── 1. Checkout timeout spike ────────────────────────────────────────
     EvaluationCase(

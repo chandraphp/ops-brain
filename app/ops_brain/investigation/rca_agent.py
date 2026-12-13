@@ -7,13 +7,15 @@ from typing import Any, Dict, List, Optional
 from bedrock_core import Document
 
 from ..observability import CostAccounting, PipelineTracer, TokenUsage
-from ..prompts import PromptRegistry, get_registry
+from ..prompts import (
+    PromptRegistry,
+    SkillRegistry,
+    get_registry,
+    get_skill_registry,
+)
 from ..rag import CitationEngine, SplunkRetriever
 from .confidence import ConfidenceScorer
-from .models import (
-    Confidence, Evidence, IncidentReport, Recommendation,
-    ServiceImpact, Severity, TimelineEvent,
-)
+from .models import Evidence, IncidentReport, ServiceImpact, Severity
 from .recommender import RecommendationEngine
 from .timeline import TimelineBuilder
 
@@ -38,6 +40,7 @@ class RCAAgent:
         tracer:   Optional[PipelineTracer]   = None,
         ledger:   Optional[CostAccounting]   = None,
         registry: Optional[PromptRegistry]   = None,
+        skill_registry: Optional[SkillRegistry] = None,
     ):
         self._retriever   = retriever
         self._agent       = agent
@@ -48,11 +51,17 @@ class RCAAgent:
         self._tracer      = tracer   or PipelineTracer()
         self._ledger      = ledger   or CostAccounting()
         self._registry    = registry or get_registry()
+        self._skill_registry = skill_registry or get_skill_registry()
 
-    def investigate(self, question: str, top_k: int = 8) -> IncidentReport:
-        prompt_tpl = self._registry.get("rca_investigation", "latest")
+    def investigate(
+        self,
+        question: str,
+        top_k: int = 8,
+        execution_context: Any | None = None,
+    ) -> IncidentReport:
+        skill = self._skill_registry.get("rca_hypothesis", "latest")
         m = self._tracer.new_investigation(question)
-        m.prompt_version = prompt_tpl.full_id
+        m.prompt_version = skill.full_id
         start_total = time.perf_counter()
 
         # Stage 1: retrieve
@@ -72,13 +81,14 @@ class RCAAgent:
 
         # Stage 4: LLM
         evidence_block = self._citations.build_prompt(question, docs)
-        prompt_text    = prompt_tpl.render(
+        prompt_text = skill.render(
             timeline=timeline_text,
             evidence=evidence_block,
             question=question,
         )
         with self._tracer.stage(m, "llm", tokens_in=len(prompt_text.split())) as sm:
-            result   = self._agent.ask(prompt_text)
+            ask_kwargs = {"execution_context": execution_context} if execution_context is not None else {}
+            result = self._agent.ask(prompt_text, **ask_kwargs)
             raw      = result.output
             cost_info = result.cost()
             usage    = result.metrics().get("tokens", {})
@@ -132,10 +142,10 @@ class RCAAgent:
             return json.loads(cleaned)
         except (json.JSONDecodeError, ValueError):
             return {
-                "incident_summary": raw[:200] if raw else "Unable to generate summary",
-                "root_cause": "Unable to parse structured output from LLM",
+                "incident_summary": "Investigation summary unavailable",
+                "root_cause": "Unknown: LLM did not return valid JSON",
                 "affected_services": [],
-                "unknowns": ["LLM did not return valid JSON"],
+                "unknowns": ["Root cause is unknown because the LLM did not return valid JSON"],
             }
 
     @staticmethod

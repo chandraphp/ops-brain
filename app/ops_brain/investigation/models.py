@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+import bedrock_core as _bc
+import ops_brain as _ob
+
 
 class Confidence(float):
     """A float in [0, 1] — derived from evidence, never hard-coded."""
@@ -17,8 +20,10 @@ class Confidence(float):
 
     @property
     def label(self) -> str:
-        if self >= 0.8: return "High"
-        if self >= 0.5: return "Medium"
+        if self >= 0.8:
+            return "High"
+        if self >= 0.5:
+            return "Medium"
         return "Low"
 
     def __repr__(self) -> str:
@@ -99,6 +104,10 @@ class IncidentReport:
     unknowns:             List[str]              = field(default_factory=list)
     generated_at:         str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat() + "Z")
     query:                str = ""
+    budget_status:        str = "within_budget"
+    cost_status:          str = "known"
+    tenant_id:            str = "unknown"
+    investigation_id:     str = "unknown"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -113,6 +122,10 @@ class IncidentReport:
             "unknowns":            self.unknowns,
             "generated_at":        self.generated_at,
             "query":               self.query,
+            "budget_status":       self.budget_status,
+            "cost_status":         self.cost_status,
+            "tenant_id":           self.tenant_id,
+            "investigation_id":    self.investigation_id,
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -124,9 +137,6 @@ class IncidentReport:
 
 
 # ── ReportMetadata ────────────────────────────────────────────────────────────
-
-import bedrock_core as _bc
-import ops_brain as _ob
 
 @dataclass
 class ReportMetadata:

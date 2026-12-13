@@ -1,6 +1,7 @@
 """Sprint 4 — Operational Intelligence tests."""
 
-import asyncio, json, os
+import asyncio
+import os
 import pytest
 
 os.environ.setdefault("NB_MOCK_MODE", "true")
@@ -126,6 +127,101 @@ def test_scan_returns_incident_reports():
     for r in reports:
         assert 0.0 <= float(r.confidence) <= 1.0
         assert isinstance(r.to_dict(), dict)
+
+
+def test_internal_rca_skills_are_registered_and_renderable():
+    from ops_brain.prompts import get_skill_registry
+
+    registry = get_skill_registry()
+    assert {skill.skill_id for skill in registry.list_skills()} >= {
+        "evidence_extract", "timeline_synth", "rca_hypothesis",
+        "unknown_check", "recommendation_plan", "draft_review",
+    }
+
+    prompt = registry.get("rca_hypothesis").render(
+        timeline="14:31 payment 503",
+        evidence="[1] sample:payment:503",
+        question="What happened?",
+    )
+    assert "unknown" in prompt.lower()
+    assert "JSON" in prompt
+
+
+def test_ollama_provider_receives_configured_timeout(monkeypatch):
+    from bedrock_core import LLMConfig
+    from ops_brain.app import OpsApp
+    from ops_brain.config import AppConfig
+
+    monkeypatch.setenv("BEDROCK_PROVIDER", "ollama")
+    monkeypatch.setenv("BEDROCK_MODEL", "qwen3.5:2b")
+    monkeypatch.setenv("BEDROCK_TIMEOUT", "300")
+
+    app = OpsApp(config=AppConfig(llm=LLMConfig()))
+    adapter = app._agent._runtime.capabilities[0].adapter
+
+    assert adapter.timeout == 300
+
+
+def test_checkout_sample_produces_a_report_with_source_evidence(monkeypatch):
+    from ops_brain.app import OpsApp
+    from ops_brain.evaluation.corpus import CORPUS
+
+    monkeypatch.setenv("NB_MOCK_MODE", "true")
+    monkeypatch.setenv("BEDROCK_PROVIDER", "mock")
+    checkout_case = next(case for case in CORPUS if case.name == "checkout-timeout-spike")
+
+    reports = OpsApp().scan(checkout_case.raw_events, source="sample")
+
+    assert reports
+    assert any(report.supporting_evidence for report in reports)
+    assert all(evidence.source for report in reports for evidence in report.supporting_evidence)
+
+
+def test_synthetic_checkout_scenarios_are_detected_offline(monkeypatch):
+    from ops_brain.adapters.zammad import ZammadAdapter
+    from ops_brain.app import OpsApp
+    from ops_brain.evaluation.corpus import checkout_sample_events
+    from ops_brain.investigation import Severity
+
+    monkeypatch.setenv("NB_MOCK_MODE", "true")
+    monkeypatch.setenv("BEDROCK_PROVIDER", "mock")
+    events = checkout_sample_events()
+    assert events == checkout_sample_events()
+    assert len([event for event in events if event["_time"] < "2026-06-23T14:30:00Z"]) == 30
+    assert any(event["source"] == "sample:deploy" for event in events)
+    assert {event["trace_id"] for event in events if event["source"] == "sample:payment"} == {
+        event["trace_id"] for event in events if event["source"] == "sample:access" and "trace_id" in event
+    }
+
+    reports = OpsApp().scan(events, source="sample")
+    assert reports
+    report = reports[0]
+    assert report.supporting_evidence
+    assert all(evidence.source.startswith("sample:") and evidence.content
+               for evidence in report.supporting_evidence)
+    event_citations = {
+        f"sample:{event['index']}:{event['host']}:{event['_time']}": event["message"]
+        for event in events
+    }
+    assert all(event_citations[evidence.source] in evidence.content
+               for evidence in report.supporting_evidence)
+    assert report.unknowns
+    adapter = ZammadAdapter(
+        service_groups={"checkout-service": "SRE", "payment-service": "SRE"},
+        severity_priorities={severity: severity.value for severity in Severity if severity != Severity.UNKNOWN},
+        customer="sample@example.invalid",
+    )
+    draft = adapter.render(report).to_dict()
+    assert draft["group"] == "SRE"
+    assert draft["article"]["internal"] is True
+
+    incomplete = checkout_sample_events(include_context=False)
+    assert not any(event["source"] in {"sample:deploy", "sample:payment"} for event in incomplete)
+    incomplete_reports = OpsApp().scan(incomplete, source="sample")
+    assert incomplete_reports
+    assert incomplete_reports[0].unknowns
+    assert "unknown" in incomplete_reports[0].root_cause.lower()
+    assert "unknown" in incomplete_reports[0].unknowns[0].lower()
 
 
 def test_rca_agent_unchanged_by_pipeline():

@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "headers": {"content-type": "application/json"},
+  "body": {
+    "pagination": {"next": null},
+    "events": [
+      {
+        "id": "evt-001",
+        "event_time": "2026-12-13T10:00:00Z",
+        "message": "Checkout timed out",
+        "level": "error",
+        "app": "checkout-service",
+        "trace_id": "trace-a-001"
+      },
+      {
+        "id": "evt-002",
+        "event_time": "2026-12-13T10:01:00Z",
+        "message": "Payment 503",
+        "level": "critical",
+        "app": "payment-service",
+        "trace_id": "trace-a-002"
+      }
+    ]
+  }
+}

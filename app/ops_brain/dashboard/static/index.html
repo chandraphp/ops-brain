@@ -17,11 +17,10 @@
       <a class="nav-item" href="#incidents"><span class="nav-icon">02</span>Incidents</a>
       <a class="nav-item" href="#services"><span class="nav-icon">03</span>Services</a>
       <a class="nav-item" href="#sources"><span class="nav-icon">04</span>Data sources</a>
-      <a class="nav-item" href="#playbooks"><span class="nav-icon">05</span>Playbooks</a>
     </nav>
     <div class="tenant-block">
       <span class="status-dot"></span>
-      <div><strong>Acme Production</strong><small>Tenant A</small></div>
+      <div><strong>Local demo</strong><small>Sample data</small></div>
     </div>
   </aside>
 
@@ -29,12 +28,8 @@
     <header class="topbar">
       <button class="icon-button menu-button" id="menuButton" aria-label="Toggle navigation">=</button>
       <div>
-        <p class="eyebrow">Operations overview</p>
+        <p class="eyebrow">Sample metrics and local reports</p>
         <h1>Service health</h1>
-      </div>
-      <div class="topbar-actions">
-        <button class="range-button" id="rangeButton">Last 24 hours ▾</button>
-        <button class="primary-button" id="investigateButton">Investigate</button>
       </div>
     </header>
 
@@ -42,7 +37,7 @@
       <article class="kpi"><div class="kpi-label"><span>Open incidents</span><span class="trend hot">+2</span></div><strong id="openIncidents">-</strong><small>Across 38 services</small></article>
       <article class="kpi"><div class="kpi-label"><span>Mean time to resolve</span><span class="trend good">-8%</span></div><strong id="mttr">-</strong><small>Target under 30 min</small></article>
       <article class="kpi"><div class="kpi-label"><span>Availability</span><span class="trend good">+0.02%</span></div><strong id="availability">-</strong><small>Last 24 hours</small></article>
-      <article class="kpi"><div class="kpi-label"><span>Evidence sources</span><span class="trend neutral">Live</span></div><strong id="sources">-</strong><small>Connected providers</small></article>
+      <article class="kpi"><div class="kpi-label"><span>Evidence sources</span><span class="trend neutral">Sample</span></div><strong id="sources">-</strong><small>Sample providers</small></article>
     </section>
 
     <section class="analytics-grid">
@@ -52,7 +47,7 @@
       </article>
 
       <article class="panel severity-panel">
-        <div class="panel-header"><div><p class="eyebrow">Portfolio</p><h2>Incident severity</h2></div><span class="live-label">Live</span></div>
+        <div class="panel-header"><div><p class="eyebrow">Sample portfolio</p><h2>Incident severity</h2></div><span class="live-label">Sample</span></div>
         <div class="severity-body">
           <div class="donut" id="severityDonut"><div><strong id="severityTotal">40</strong><small>incidents</small></div></div>
           <div class="severity-list" id="severityList"></div>
@@ -62,24 +57,22 @@
 
     <section class="panel incidents-panel" id="incidents">
       <div class="panel-header">
-        <div><p class="eyebrow">Active operations</p><h2>Recent incidents</h2></div>
-        <button class="secondary-button">View all incidents</button>
+        <div><p class="eyebrow">Local report store</p><h2>Recent investigations</h2></div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Incident</th><th>Service</th><th>Severity</th><th>Status</th><th>Owner</th><th>Age</th><th>Confidence</th></tr></thead>
+          <thead><tr><th>Investigation</th><th>Service</th><th>Root cause</th><th>Evidence score</th></tr></thead>
           <tbody id="incidentRows"></tbody>
         </table>
       </div>
     </section>
 
     <section class="lower-grid" id="services">
-      <article class="panel"><div class="panel-header"><div><p class="eyebrow">Topological view</p><h2>Service health</h2></div></div><div class="service-list" id="serviceList"></div></article>
-      <article class="panel" id="sources"><div class="panel-header"><div><p class="eyebrow">Integrations</p><h2>Data sources</h2></div></div><div class="source-list" id="sourceList"></div></article>
+      <article class="panel"><div class="panel-header"><div><p class="eyebrow">Sample data</p><h2>Service health</h2></div></div><div class="service-list" id="serviceList"></div></article>
+      <article class="panel" id="sources"><div class="panel-header"><div><p class="eyebrow">Sample data</p><h2>Data sources</h2></div></div><div class="source-list" id="sourceList"></div></article>
     </section>
   </main>
 
-  <div class="toast" id="toast" role="status">Investigation queued</div>
   <script src="/dashboard/app.js"></script>
 </body>
 </html>

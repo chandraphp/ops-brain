@@ -73,6 +73,24 @@ def test_non_mock_api_rejects_development_tenant(monkeypatch, method, path, body
     assert response.json()["detail"] == "OIDC tenant identity is not configured"
 
 
+def test_non_mock_missing_bearer_ignores_tenant_header(monkeypatch):
+    from fastapi.testclient import TestClient
+    from ops_brain.api import get_app
+
+    monkeypatch.setenv("NB_MOCK_MODE", "false")
+    monkeypatch.setenv("OIDC_ISSUER", "https://issuer.example")
+    monkeypatch.setenv("OIDC_AUDIENCE", "ops-brain")
+    monkeypatch.setenv("OIDC_JWKS_JSON", '{"keys": []}')
+
+    response = TestClient(get_app()).post(
+        "/investigate",
+        json={"question": "What happened?"},
+        headers={"X-Tenant-ID": "tenant-b"},
+    )
+
+    assert response.status_code == 401
+
+
 def test_mock_tenant_context_uses_server_config(monkeypatch):
     from ops_brain.tenant.context import get_tenant_context
 

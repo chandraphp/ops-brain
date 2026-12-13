@@ -32,8 +32,10 @@ class Chunker:
 
         return chunks
 
-    def chunk_splunk_events(self, events: List[Dict[str, Any]], index: str = "main") -> List[Document]:
-        """Convert Splunk events into Documents, one per event.
+    def chunk_splunk_events(
+        self, events: List[Dict[str, Any]], index: str = "main", source: str = "splunk"
+    ) -> List[Document]:
+        """Convert events into Documents, one per event.
 
         Splunk events are typically short enough that one event = one Document.
         The source field encodes provenance for citation.
@@ -51,10 +53,10 @@ class Chunker:
                 content += f" HTTP/{status}"
             content += f": {message}"
 
-            source = f"splunk:{index}:{host}:{time}"
+            citation = f"{source}:{event.get('index', index)}:{host}:{time}"
             docs.append(Document(
                 content=content,
-                source=source,
+                source=citation,
                 metadata={"host": host, "level": level, "time": time, **event},
             ))
         return docs
