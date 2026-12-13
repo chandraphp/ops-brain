@@ -11,12 +11,16 @@ See [RELEASE.md](RELEASE.md) for the full capability list.
 Focus: make the platform usable without needing a live Splunk instance or
 manual queries. Priority order set by user feedback from v1.0 adoption.
 
+Tool evaluation and acceptance gates: [Observability Integration Assessment](docs/observability-integration-assessment.md).
+Documented APIs are candidates, not live integration or security validation.
+
 | Feature | Rationale |
 |---|---|
 | Scheduled investigations | Proactive scanning without manual trigger |
 | Alert enrichment | Enrich PagerDuty/OpsGenie alerts automatically |
 | Datadog connector | Second SaaS data source proves provider substitution |
 | Loki/Prometheus/Tempo pilot | Vendor-neutral local logs, metrics, and traces |
+| SRE dashboard | Dark operations console with live-style KPIs, activity, incidents, services, and sources |
 | Persistent report store | `GET /incident/{id}` survives restarts |
 | Partial-result resilience | Missing providers produce evidence gaps, not investigation cancellation |
 | Historical similarity | "Have we seen this before?" reduces MTTR |
@@ -26,8 +30,8 @@ manual queries. Priority order set by user feedback from v1.0 adoption.
 | Feature | Rationale |
 |---|---|
 | OIDC authentication | Verify user identity before customer routes |
-| Server-derived tenant identity | Caller-provided tenant values cannot prove membership |
-| Persistent tenant-scoped reports | Reports and jobs survive restarts with tenant ownership |
+| Server-derived tenant identity | ✅ Local foundation: server-configured tenant context; OIDC verification remains |
+| Persistent tenant-scoped reports | ✅ SQLite and in-memory tenant repositories; PostgreSQL adapter remains |
 | Tenant row and retrieval isolation | Database, cache, queue, and RAG retrieval use tenant context |
 | Secret and credential binding | Provider credentials are tenant-scoped and rotatable |
 | Cross-tenant denial tests | CI proves API, report, evidence, and retrieval isolation |
@@ -41,7 +45,7 @@ See [Tenant MVP Phase 0](docs/tenant-mvp-phase-zero.md).
 |---|---|
 | Service topology awareness | Graph-based correlation (beyond the static dependency map) |
 | Better correlation strategies | Causal inference, not just time proximity |
-| Investigation dashboard | Web UI for browsing and comparing reports |
+| Investigation detail views | Connect report detail and RCA evidence views to the dashboard |
 | PromptRegistry persistence | Prompt versions survive across deployments |
 
 ## v2.0 — Tenant MCP operational platform

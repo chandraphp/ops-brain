@@ -29,6 +29,50 @@ ops-brain "What errors occurred in the last hour?"
 Runs entirely in mock mode by default — synthetic Splunk events, mock LLM
 response, no external dependencies.
 
+## SRE dashboard
+
+Start the mock API and open `http://127.0.0.1:8000/dashboard`:
+
+```bash
+pip install -e ".[api]"
+NB_MOCK_MODE=true BEDROCK_PROVIDER=mock \
+python3 -m uvicorn ops_brain.api:app --host 127.0.0.1 --port 8000
+```
+
+The dashboard includes sample incidents, service health, activity charts,
+severity counts, and data-source state. It is demo data only; it does not
+represent tenant data or a live production investigation.
+
+The API's local tenant identity is for mock mode only and does not authenticate
+users. In non-mock mode, incident and Splunk API routes return 503 until
+verified OIDC identity and organization membership are implemented. Do not
+expose the mock API or its data to untrusted users.
+
+## Local report storage
+
+For local mock-mode testing, set `OPS_BRAIN_DEV_TENANT_ID` to select the
+server's fixed development tenant and `OPS_BRAIN_REPORT_DB` to a SQLite file
+path. Without a database path, reports are kept in process memory and are
+lost on restart. SQLite persistence is intended for local development; it
+does not provide production tenant isolation or user authentication.
+
+## Zammad ticket drafts
+
+`ZammadAdapter` creates an offline draft from an `IncidentReport` using
+explicit service-to-group and severity-to-priority mappings and a configured
+customer. It selects the highest affected-service severity and rejects missing
+or conflicting groups and unknown severity. It does not call Zammad or create
+tickets; the draft and its title can contain sensitive incident information.
+Ticket submission, credential handling, approval, deduplication, and tenant
+authorization remain to be implemented and validated.
+
+A separate local Zammad pilot was started on `127.0.0.1:18080` using the
+official Compose stack without Elasticsearch. Its initial web page loaded and
+unauthenticated ticket API reads and writes returned 403; a manually created
+sample ticket was reported. Authenticated API creation, automatic routing,
+priority mapping, and tenant isolation have not yet been verified. This is a
+local synthetic-data pilot, not a production deployment.
+
 ## Use a local LLM (Ollama)
 
 ```bash

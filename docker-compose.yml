@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   ops-brain:
     build: .
@@ -30,6 +28,11 @@ services:
 
       # Logging
       LOG_LEVEL:         ${LOG_LEVEL:-INFO}
+      OPS_BRAIN_DEV_TENANT_ID: ${OPS_BRAIN_DEV_TENANT_ID:-local}
+      OPS_BRAIN_REPORT_DB: ${OPS_BRAIN_REPORT_DB:-/data/reports.db}
+
+    volumes:
+      - ops-brain-data:/data
 
     healthcheck:
       test: ["CMD", "python3", "-c",
@@ -51,5 +54,8 @@ services:
   #   environment:
   #     OLLAMA_MODELS: qwen2.5:9b
 
-# volumes:
+volumes:
+  ops-brain-data:
+
+# Ollama model storage can be added here for local inference:
 #   ollama_models:

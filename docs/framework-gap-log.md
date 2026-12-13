@@ -15,8 +15,8 @@ it is logged here **before** any workaround is implemented.
 | GAP-008 | P1 | 2026-12-09 | No tenant-scoped MCP tool registry or credential broker | ⏳ Open | ops-brain application scope |
 | GAP-009 | P1 | 2026-12-09 | No normalized cross-tool evidence contract for logs, metrics, traces, changes, and tickets | ⏳ Open | ops-brain application scope |
 | GAP-010 | P1 | 2026-12-09 | No cross-provider async fan-out with partial results and bounded concurrency | ⏳ Open | Evidence required |
-| GAP-011 | P0 | 2026-12-09 | No authentication or server-derived tenant identity; API reports are process-global | ⏳ Open | ops-brain application scope |
-| GAP-012 | P0 | 2026-12-09 | No tenant-scoped persistent evidence, cache, queue, audit, or deletion lifecycle | ⏳ Open | ops-brain application scope |
+| GAP-011 | P0 | 2026-12-09 | No authentication or verified server-derived tenant identity; local tenant context and SQLite store exist, OIDC remains open | ⏳ Partial | ops-brain application scope |
+| GAP-012 | P0 | 2026-12-09 | No tenant-scoped persistent evidence, cache, queue, audit, or deletion lifecycle; report SQLite persistence is the first slice | ⏳ Partial | ops-brain application scope |
 | GAP-013 | P0 | 2026-12-09 | No tenant Kubernetes namespace, RBAC, network-policy, quota, or secret provisioning | ⏳ Open | ops-brain/infra scope |
 | GAP-014 | P0 | 2026-12-09 | No per-tenant Terraform state, IAM, encryption, lock, audit, or module catalog | ⏳ Open | ops-brain/infra scope |
 | GAP-015 | P1 | 2026-12-09 | No tenant MCP credential broker or tenant-specific MCP deployment model | ⏳ Open | ops-brain application scope |
