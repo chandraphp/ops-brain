@@ -39,6 +39,7 @@ def get_app(report_store: Any = None) -> "FastAPI":
 
     from ..app import OpsApp
     from ..dashboard import dashboard_activity, dashboard_incidents, dashboard_summary
+    from bedrock_core import ExecutionBudget, ExecutionContext
     from ..tenant.context import get_tenant_context
     from ..tenant.store import SQLiteTenantReportStore
 
@@ -100,7 +101,14 @@ def get_app(report_store: Any = None) -> "FastAPI":
     @api.post("/investigate")
     def investigate(req: InvestigateRequest, tenant=Depends(get_tenant_context)):
         ops    = _ops()
-        report = ops.investigate(req.question, top_k=req.top_k)
+        investigation_id = str(uuid.uuid4())
+        context = ExecutionContext(tenant.tenant_id, investigation_id, ExecutionBudget())
+        report = ops.investigate(
+            req.question,
+            top_k=req.top_k,
+            tenant_id=tenant.tenant_id,
+            execution_context=context,
+        )
         rid    = str(uuid.uuid4())
         data   = report.to_dict()
         data["report_id"] = rid
@@ -111,7 +119,14 @@ def get_app(report_store: Any = None) -> "FastAPI":
     @api.post("/scan")
     def scan(req: ScanRequest, tenant=Depends(get_tenant_context)):
         ops     = _ops()
-        reports = ops.scan(req.events, source=req.source)
+        investigation_id = str(uuid.uuid4())
+        context = ExecutionContext(tenant.tenant_id, investigation_id, ExecutionBudget())
+        reports = ops.scan(
+            req.events,
+            source=req.source,
+            tenant_id=tenant.tenant_id,
+            execution_context=context,
+        )
         results = []
         for r in reports:
             rid  = str(uuid.uuid4())
@@ -125,7 +140,14 @@ def get_app(report_store: Any = None) -> "FastAPI":
     @api.post("/splunk/scan")
     def splunk_scan(req: SplunkScanRequest, tenant=Depends(get_tenant_context)):
         ops = _ops()
-        events = ops.scan_splunk(service=req.service, earliest=req.earliest)
+        investigation_id = str(uuid.uuid4())
+        context = ExecutionContext(tenant.tenant_id, investigation_id, ExecutionBudget())
+        events = ops.scan_splunk(
+            service=req.service,
+            earliest=req.earliest,
+            tenant_id=tenant.tenant_id,
+            execution_context=context,
+        )
         return JSONResponse(content={
             "events": events,
             "count": len(events),

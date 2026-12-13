@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "headers": {"content-type": "application/json"},
+  "body": {
+    "response": {
+      "items": [
+        {
+          "meta": {"createdAt": "2026-12-13T10:02:00+00:00", "uid": "b-100"},
+          "payload": {
+            "text": "Inventory lookup degraded",
+            "priority": "warn",
+            "application": "inventory-service"
+          }
+        }
+      ]
+    }
+  }
+}

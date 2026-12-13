@@ -29,6 +29,7 @@ splunk = [
 api = [
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
+    "PyJWT[crypto]>=2.8",
 ]
 
 [project.scripts]

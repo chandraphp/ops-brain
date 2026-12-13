@@ -28,9 +28,11 @@ class SplunkRetriever(Retriever):
         self._chunker = Chunker(max_chars=400, overlap=50)
         self._indexed_count = 0
 
-    def index_events(self, events: List[Dict[str, Any]], index: str = "main") -> "SplunkRetriever":
-        """Chunk and index a list of Splunk events."""
-        docs = self._chunker.chunk_splunk_events(events, index=index)
+    def index_events(
+        self, events: List[Dict[str, Any]], index: str = "main", source: str = "splunk"
+    ) -> "SplunkRetriever":
+        """Chunk and index a list of events with their source."""
+        docs = self._chunker.chunk_splunk_events(events, index=index, source=source)
         self._store.add(docs)
         self._indexed_count += len(docs)
         return self

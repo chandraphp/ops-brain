@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from bedrock_core import Document
 
 from ..investigation import IncidentReport, RCAAgent
 from ..rag import SplunkRetriever
@@ -43,10 +42,17 @@ class OperationalIntelligencePipeline:
         self,
         raw_events: List[Dict[str, Any]],
         source: str = "splunk",
+        tenant_id: str | None = None,
+        execution_context: Any | None = None,
     ) -> List[IncidentReport]:
         """End-to-end: raw events → list of IncidentReports, one per incident candidate."""
 
         # Stage 1: normalise
+        if execution_context is None:
+            raise PermissionError("A shared execution context is required")
+        if tenant_id and getattr(execution_context, "tenant_id", None) != tenant_id:
+            raise PermissionError("Execution context tenant mismatch")
+
         normalized = self._normalizer.normalize(raw_events, source=source)
 
         # Stage 2: detect
@@ -59,11 +65,15 @@ class OperationalIntelligencePipeline:
 
         # Stage 4: investigate each candidate via RCAAgent
         # Index this batch of events so the retriever has fresh context
-        self._retriever.index_events(raw_events)
+        if self._retriever is not None:
+            self._retriever.index_events(raw_events, source=source)
 
         reports = []
         for candidate in candidates:
-            report = self._rca.investigate(candidate.representative_query)
+            report = self._rca.investigate(
+                candidate.representative_query,
+                execution_context=execution_context,
+            )
             # Enrich the report with correlation metadata
             report.unknowns.extend(
                 [f"Correlation signal: {s}" for s in candidate.correlation_signals]

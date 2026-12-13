@@ -83,18 +83,36 @@ async function loadSummary() {
 }
 
 async function loadIncidents() {
-  const data = await getJson("/api/dashboard/incidents");
-  $("#incidentRows").innerHTML = data.incidents.map((incident) => `
-    <tr>
-      <td class="incident-name"><strong>${incident.id}</strong><small>${incident.title}</small></td>
-      <td>${incident.service}</td>
-      <td><span class="badge ${incident.severity}">${incident.severity}</span></td>
-      <td><span class="status ${incident.status}">${incident.status}</span></td>
-      <td>${incident.owner}</td>
-      <td>${incident.age_minutes}m</td>
-      <td>${Math.round(incident.confidence * 100)}%</td>
-    </tr>
-  `).join("");
+  const rows = $("#incidentRows");
+  rows.replaceChildren();
+  try {
+    const data = await getJson("/incidents");
+    const reports = await Promise.all(data.incidents.map((id) => getJson(`/incident/${encodeURIComponent(id)}`)));
+    if (!reports.length) {
+      const row = rows.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = 4;
+      cell.textContent = "No stored reports";
+      return;
+    }
+    reports.reverse().forEach((report) => {
+      const row = rows.insertRow();
+      const incidentCell = row.insertCell();
+      const link = document.createElement("a");
+      link.href = `/incident/${encodeURIComponent(report.report_id)}`;
+      link.textContent = report.incident_summary || "Investigation";
+      incidentCell.append(link);
+      row.insertCell().textContent = (report.affected_services || []).map((impact) => impact.service).join(", ") || "Unknown";
+      row.insertCell().textContent = report.root_cause || "Unknown";
+      row.insertCell().textContent = `${Math.round(report.confidence * 100)}%`;
+    });
+  } catch (error) {
+    const row = rows.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 4;
+    cell.textContent = "Reports unavailable";
+    console.error(error);
+  }
 }
 
 function renderServiceAndSourceLists() {
@@ -115,7 +133,7 @@ function renderServiceAndSourceLists() {
     ["LK", "Loki", "Degraded"],
   ];
   $("#sourceList").innerHTML = sources.map(([code, name, state]) => `
-    <div class="source-row"><span class="service-code">${code}</span><div><strong>${name}</strong><small>${state}</small></div><span class="source-state">${state === "Connected" ? "Live" : "Partial"}</span></div>
+    <div class="source-row"><span class="service-code">${code}</span><div><strong>${name}</strong><small>${state}</small></div><span class="source-state">Sample</span></div>
   `).join("");
 }
 
@@ -128,12 +146,6 @@ async function initialize() {
   await Promise.all([loadSummary(), loadIncidents(), loadActivity()]);
   renderServiceAndSourceLists();
 }
-
-$("#investigateButton")?.addEventListener("click", () => {
-  const toast = $("#toast");
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2200);
-});
 
 $("#menuButton")?.addEventListener("click", () => {
   $("#sidebar")?.classList.toggle("open");

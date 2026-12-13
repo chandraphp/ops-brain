@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from bedrock_core import Document
 
 from .confidence import ConfidenceScorer
 from .models import (
-    Evidence, IncidentReport, Recommendation, ServiceImpact, Severity, TimelineEvent
+    Evidence, IncidentReport, Recommendation, ServiceImpact, Severity
 )
 from .timeline import TimelineBuilder, _infer_severity, _extract_service
 
